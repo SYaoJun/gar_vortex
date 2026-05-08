@@ -1,4 +1,4 @@
-use crate::error::{GraphArError, Result};
+use crate::error::Result;
 use crate::types::*;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};

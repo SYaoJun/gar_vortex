@@ -331,26 +331,3 @@ impl VertexReader {
 fn create_schema_for_group(group: &PropertyGroup, include_internal_id: bool) -> Schema {
     create_schema(&group.properties, include_internal_id)
 }
-
-impl FileType {
-    fn extension(&self) -> &'static str {
-        match self {
-            FileType::Vortex => "vortex",
-            FileType::Parquet => "parquet",
-            FileType::Csv => "csv",
-            FileType::Json => "json",
-            FileType::Orc => "orc",
-        }
-    }
-}
-
-#[derive(Debug)]
-struct InvalidFileType(String);
-
-impl std::fmt::Display for InvalidFileType {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.0)
-    }
-}
-
-impl std::error::Error for InvalidFileType {}

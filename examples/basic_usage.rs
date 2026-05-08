@@ -2,15 +2,16 @@
 
 use grapharv::{
     AdjList, AdjListType, DataType, EdgeInfo, EdgeReader, EdgeWriter,
-    FilterBuilder, GraphBuilder, LabelFilter, Property,
+    FilterBuilder, LabelFilter, Property,
     PropertyGroup, Result, VertexInfo, VertexReader, VertexWriter,
 };
+use grapharv::info::GraphBuilder;
 use arrow_array::{ArrayRef, Int64Array, StringArray};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-#[tokio::main]
-async fn main() -> Result<()> {
+fn main() -> Result<()> {
+    let rt = tokio::runtime::Runtime::new()?;
     // Create a temporary directory for the example
     let temp_dir = tempfile::tempdir()?;
     let base_dir = temp_dir.path();
@@ -148,7 +149,7 @@ async fn main() -> Result<()> {
         let vertex_reader = VertexReader::new(person_vertex_info, base_dir);
         
         // Read first chunk
-        let chunk = vertex_reader.read_chunk(0, 0).await?;
+        let chunk = rt.block_on(vertex_reader.read_chunk(0, 0))?;
         println!("✓ Read vertex chunk with {} rows", chunk.num_rows());
         
         // Display the data
@@ -157,7 +158,7 @@ async fn main() -> Result<()> {
         }
 
         // Read a specific vertex
-        if let Some(vertex) = vertex_reader.read_vertex(0, 0).await? {
+        if let Some(vertex) = rt.block_on(vertex_reader.read_vertex(0, 0))? {
             println!("✓ Read vertex 0 with {} columns", vertex.num_columns());
         }
     }
@@ -168,25 +169,25 @@ async fn main() -> Result<()> {
         let edge_reader = EdgeReader::new(knows_edge_info, base_dir);
         
         // Read adjacency list chunk
-        let adj_chunk = edge_reader
-            .read_adj_list_chunk(AdjListType::OrderedBySource, 0, 0)
-            .await?;
+        let adj_chunk = rt.block_on(
+            edge_reader.read_adj_list_chunk(AdjListType::OrderedBySource, 0, 0),
+        )?;
         println!("✓ Read adjacency list chunk with {} edges", adj_chunk.num_rows());
 
         // Get edges for a specific vertex
-        let edges = edge_reader
-            .get_edges_for_vertex(0, AdjListType::OrderedBySource)
-            .await?;
+        let edges = rt.block_on(
+            edge_reader.get_edges_for_vertex(0, AdjListType::OrderedBySource),
+        )?;
         println!("✓ Vertex 0 has {} outgoing edges", edges.len());
         for (src, dst) in &edges {
             println!("    Edge: {} -> {}", src, dst);
         }
 
         // Read offset table
-        if let Some(offsets) = edge_reader
-            .read_offset_chunk(AdjListType::OrderedBySource, 0)
-            .await?
-        {
+        let offsets = rt.block_on(
+            edge_reader.read_offset_chunk(AdjListType::OrderedBySource, 0),
+        )?;
+        if let Some(offsets) = offsets {
             println!("✓ Read offset table with {} entries", offsets.num_rows());
         }
     }
@@ -207,7 +208,7 @@ async fn main() -> Result<()> {
             base_dir,
         );
 
-        let chunk = vertex_reader.read_chunk(0, 0).await?;
+        let chunk = rt.block_on(vertex_reader.read_chunk(0, 0))?;
 
         // Filter for female persons
         let female_filter = LabelFilter::new()

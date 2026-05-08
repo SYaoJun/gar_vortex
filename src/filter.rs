@@ -394,7 +394,6 @@ fn compare_column(
             }.map_err(|e| GraphArError::Arrow(e))
         }
         FilterValue::Null => {
-            let null_count = col.null_count();
             let bools: Vec<bool> = (0..col.len())
                 .map(|i| {
                     let is_null = col.is_null(i);

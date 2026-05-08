@@ -14,7 +14,6 @@ pub struct EdgeWriter {
     edge_info: EdgeInfo,
     base_dir: std::path::PathBuf,
     current_vertex_chunk: usize,
-    current_edge_chunk: usize,
     edge_buffers: HashMap<String, Vec<EdgeRecord>>, // adj_list_prefix -> edges
     offset_buffers: HashMap<String, Vec<Offset>>,  // adj_list_prefix -> offsets
 }
@@ -35,7 +34,6 @@ impl EdgeWriter {
             edge_info,
             base_dir: base_dir.as_ref().to_path_buf(),
             current_vertex_chunk: 0,
-            current_edge_chunk: 0,
             edge_buffers: HashMap::new(),
             offset_buffers: HashMap::new(),
         }
