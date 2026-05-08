@@ -1,0 +1,43 @@
+[package]
+name = "grapharv"
+version = "0.1.0"
+edition = "2021"
+authors = ["GraphAr Vortex Contributors"]
+description = "GraphAr implementation based on Vortex columnar format"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+# Vortex core dependencies
+vortex = "0.59"
+vortex-array = "0.59"
+vortex-dtype = "0.59"
+vortex-file = "0.59"
+vortex-error = "0.59"
+
+# Arrow integration
+arrow = "54"
+arrow-array = "54"
+arrow-schema = "54"
+arrow-ipc = "54"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_yaml = "0.9"
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# Error handling
+thiserror = "2"
+anyhow = "1"
+
+# Utility
+indexmap = "2"
+
+[dev-dependencies]
+tempfile = "3"
+tokio-test = "0.4"
+
+[[example]]
+name = "basic_usage"
+path = "examples/basic_usage.rs"
